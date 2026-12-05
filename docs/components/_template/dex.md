@@ -29,16 +29,20 @@
 | Secrets (référence, pas la valeur) |  |
 
 ## Environnements
-| Env | Branche | Où | Accès |
-|---|---|---|---|
-| dev | dev |  |  |
-| prod | main (tag vX.Y.Z) |  |  |
+| Env | Déclencheur | Config (overlay) | Où | Accès |
+|---|---|---|---|---|
+| non-prod | merge sur main |  |  |  |
+| prod | tag vX.Y.Z + approbation |  |  |  |
 
 ## Exploitation courante
 <!-- Démarrer, arrêter, déployer, rollback, sauvegarde/restauration, rotation des secrets. Commandes exactes. -->
 
 ## Observabilité
-<!-- Santé, métriques, alertes, où regarder en premier. -->
+<!-- Où regarder en premier, santé, logs, métriques, alertes, tableaux de bord, statut côté utilisateurs. -->
+
+## Exceptions CVE
+| CVE | Composant | Raison (pas de correctif…) | Revue le |
+|---|---|---|---|
 
 ## Incidents connus
 | FEX | Symptôme |

@@ -6,6 +6,10 @@ import 'lucid.just'
 default:
     @just --list
 
+# Préparation de la CI avant `just check` (dépendances : npm ci, uv sync…). Rien à faire → laisse `@true`.
+ci-setup:
+    @true
+
 # --- À configurer pour ta stack (supprime le `exit 1`). FAIL-CLOSED : `just check` échoue d'ici là ---
 fmt:
     @echo "✗ just fmt non configuré (ex. gofmt -w . | pnpm prettier -w . | tofu fmt -recursive)"; exit 1

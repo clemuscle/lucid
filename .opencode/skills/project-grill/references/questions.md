@@ -90,10 +90,10 @@ Pour chaque exigence retenue : un chiffre et une méthode de mesure.
 
 ## 11. Exploitation → « Exploitation »
 65. ★ Où tourne le projet (laptop, VM, Kubernetes, SaaS) ? Qui l'installe ?
-66. ★ Combien d'environnements (dev, staging, prod) ?
+66. ★ Environnements : `prod` + au moins un non-prod (persistant ou éphémère). En faut-il d'autres, et pourquoi ? Où est hébergé le code (GitHub, GitLab, autre) et quelle CI ?
 67. ★ Comment se fait une mise à jour ? Un retour arrière ?
 68. Sauvegardes et restauration : quoi, à quelle fréquence, testées comment ?
-69. Quelle observabilité minimale (logs, métriques, health checks) ?
+69. ★ Quelle observabilité minimale, pour toi (logs, métriques, alertes) et pour tes utilisateurs (statut, messages d'erreur) ?
 70. Coût d'exploitation cible par mois ?
 
 ## 12. Travail avec l'IA → « Mode de travail »

@@ -96,11 +96,17 @@ const merge = (a, b) => Array.isArray(a) && Array.isArray(b)
   : a && b && typeof a === "object" && typeof b === "object" && !Array.isArray(a) && !Array.isArray(b)
     ? Object.fromEntries([...new Set([...Object.keys(a), ...Object.keys(b)])].map((k) => [k, k in a && k in b ? merge(a[k], b[k]) : k in b ? b[k] : a[k]]))
     : b;
+// Règles que lucid a posées puis retirées : enlevées de la config du projet (valeurs de tableau ou clés).
+const RETIRED = new Set(["Write(board/*.json)", "Write(docs/.vision.lock)", "Write(.ai/graph.json)",
+  "git push * dev*", "git push *:dev*"]);
+const prune = (v) => Array.isArray(v) ? v.filter((x) => !RETIRED.has(x)).map(prune)
+  : v && typeof v === "object" ? Object.fromEntries(Object.entries(v).filter(([k]) => !RETIRED.has(k)).map(([k, x]) => [k, prune(x)]))
+  : v;
 function harnessConfig(file, src) {
   const ours = fs.readFileSync(path.join(SRC, "harness", src), "utf8");
   if (!fs.existsSync(file)) return write(file, ours, { owned: true });
   const cur = fs.readFileSync(file, "utf8");
-  const next = JSON.stringify(merge(JSON.parse(cur), JSON.parse(ours)), null, 2) + "\n";
+  const next = JSON.stringify(merge(prune(JSON.parse(cur)), JSON.parse(ours)), null, 2) + "\n";
   write(file, JSON.stringify(JSON.parse(cur)) === JSON.stringify(JSON.parse(next)) ? cur : next, { owned: true });
 }
 if (cfg.harnesses.includes("claude")) harnessConfig(path.join(ROOT, ".claude/settings.json"), "claude.settings.json");
@@ -135,6 +141,15 @@ block(path.join(ROOT, ".gitignore"), fs.readFileSync(path.join(SRC, "gitignore.l
 if (cfg.harnesses.includes("claude")) {
   const f = path.join(ROOT, "CLAUDE.md"), cur = fs.existsSync(f) ? fs.readFileSync(f, "utf8") : "";
   write(f, /^@AGENTS\.md$/m.test(cur) ? cur : `@AGENTS.md\n${cur}`, { owned: true });
+}
+
+// Fichiers générés par un run précédent dont la source a disparu (skill renommé, agent retiré) : supprimés.
+for (const rel of generated) {
+  if (seen.has(rel) || !fs.existsSync(path.join(ROOT, rel))) continue;
+  if (CHECK) { console.error(`✗ obsolète : ${rel}`); drift++; continue; }
+  fs.rmSync(path.join(ROOT, rel));
+  try { fs.rmdirSync(path.dirname(path.join(ROOT, rel))); } catch {} // seulement s'il est vide
+  console.log(`✗ supprimé (source disparue) : ${rel}`);
 }
 
 if (!CHECK) {

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Conventions git (lefthook). Usage : git-conventions.sh msg <fichier> | branch
-# Commits : Conventional Commits 1.0.0. Branches : <type>/<slug> vers dev, release|hotfix/x.y.z vers main.
+# Commits : Conventional Commits 1.0.0. Branches (trunk-based) : <type>/[US-n-]<slug> vers main.
 set -uo pipefail
 TYPES='feat|fix|docs|refactor|test|chore|ci|perf|build|style|revert'
 fail(){ echo "✗ $1" >&2; exit 1; }
@@ -17,9 +17,8 @@ case "${1:-}" in
     exit 0;;
   branch)
     B="$(git branch --show-current)"
-    [[ "$B" =~ ^(main|dev)$ ]] && exit 0
-    [[ "$B" =~ ^($TYPES)/(US-[0-9]+-)?[a-z0-9]+(-[a-z0-9]+)*$ ]] && exit 0
-    [[ "$B" =~ ^(release|hotfix)/[0-9]+\.[0-9]+\.[0-9]+$ ]] && exit 0
-    fail "branche « $B » : <type>/[US-n-]slug-kebab ou release|hotfix/x.y.z";;
+    [[ "$B" == main ]] && exit 0
+    [[ "$B" =~ ^($TYPES)/(US-[0-9]+-)?[a-z0-9]+([.-][a-z0-9]+)*$ ]] && exit 0
+    fail "branche « $B » : <type>/[US-n-]slug-kebab depuis main";;
   *) echo "usage : git-conventions.sh msg <fichier> | branch" >&2; exit 2;;
 esac

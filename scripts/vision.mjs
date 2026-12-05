@@ -36,6 +36,15 @@ const REQUIRED = [
   "Choix laissés ouverts", "Glossaire", "Décisions prises pendant le grill", "Hypothèses", "Risques",
   "Questions ouvertes",
 ];
+// Profil lite (.ai/config.json "profile": "lite") : petit projet, vision courte. Autres sections facultatives.
+const REQUIRED_LITE = [
+  "Intention", "Utilisateurs", "Problème", "Critères de succès", "Périmètre MVP", "Non-objectifs",
+  "Contraintes", "Sécurité", "Exploitation", "Glossaire", "Risques", "Questions ouvertes",
+];
+export function profile() {
+  try { return JSON.parse(fs.readFileSync(path.join(ROOT, ".ai/config.json"), "utf8")).profile === "lite" ? "lite" : "full"; }
+  catch { return "full"; }
+}
 // Sections qui peuvent légitimement être vides (une ligne « Aucun. » reste préférable).
 const MAY_BE_EMPTY = new Set(["Décisions prises pendant le grill", "Questions ouvertes", "Choix laissés ouverts"]);
 
@@ -64,11 +73,11 @@ const contentOf = (lines) => lines.filter((l) => l.trim() && !/^\s*\|/.test(l)).
 const norm = (s) => s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
 
-export function checkVision(md) {
+export function checkVision(md, prof = "full") {
   const errors = [], warnings = [];
   const S = sections(md);
 
-  for (const name of REQUIRED) {
+  for (const name of prof === "lite" ? REQUIRED_LITE : REQUIRED) {
     if (!(name in S)) { errors.push(`section manquante : « ## ${name} »`); continue; }
     const rows = table(S[name]);
     if (!MAY_BE_EMPTY.has(name) && !contentOf(S[name]) && rows.length === 0)
@@ -108,7 +117,8 @@ export function checkVision(md) {
 
   if (S["Non-objectifs"]) {
     const items = S["Non-objectifs"].filter((l) => /^\s*([-*]|\d+\.)\s+\S/.test(l));
-    if (items.length < 3) errors.push(`« Non-objectifs » : au moins 3 éléments en liste (trouvés : ${items.length})`);
+    const min = prof === "lite" ? 1 : 3;
+    if (items.length < min) errors.push(`« Non-objectifs » : au moins ${min} élément(s) en liste (trouvés : ${items.length})`);
   }
 
   if (S["Hypothèses"]) for (const [i, r] of table(S["Hypothèses"]).entries()) {
@@ -141,13 +151,13 @@ export function visionStatus() {
 function report({ errors, warnings }) {
   for (const e of errors) console.error("✗ " + e);
   for (const w of warnings) console.error("⚠ " + w);
-  if (!errors.length) console.log(`✓ vision structurellement complète${warnings.length ? ` (${warnings.length} avertissement(s) de flou)` : ""}`);
+  if (!errors.length) console.log(`✓ vision structurellement complète (profil ${profile()})${warnings.length ? ` (${warnings.length} avertissement(s) de flou)` : ""}`);
 }
 
 async function main(cmd) {
   if (cmd === "check") {
     if (!fs.existsSync(VISION)) { console.error("✗ docs/vision.md absente : lance /grill"); process.exit(1); }
-    const r = checkVision(fs.readFileSync(VISION, "utf8")); report(r);
+    const r = checkVision(fs.readFileSync(VISION, "utf8"), profile()); report(r);
     process.exit(r.errors.length ? 1 : 0);
   }
   if (cmd === "status") {
@@ -162,7 +172,7 @@ async function main(cmd) {
     }
     if (!fs.existsSync(VISION)) { console.error("✗ docs/vision.md absente"); process.exit(1); }
     const md = fs.readFileSync(VISION, "utf8");
-    const r = checkVision(md); report(r);
+    const r = checkVision(md, profile()); report(r);
     if (r.errors.length) process.exit(1);
     const rl = readline.createInterface({ input: process.stdin, output: process.stdout });
     const ask = (q) => new Promise((res) => rl.question(q, res));
