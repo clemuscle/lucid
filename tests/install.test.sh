@@ -48,9 +48,36 @@ has "recette « lint » absente" "$OUT" "recettes manquantes signalées"
 # 6. update : retire les anciens fichiers de lucid, puis rien à faire
 git -C "$D" switch -q main; git -C "$D" merge -q --ff-only chore/integrate-lucid
 mkdir -p "$D/.ai/skills/iac-conventions"; printf -- '---\nname: iac-conventions\ndescription: x\n---\nold\n' > "$D/.ai/skills/iac-conventions/SKILL.md"
+# posé par l'install précédente (manifeste) → intact, donc supprimé ; un fichier retiré mais modifié serait gardé
+node -e 'const [f,h]=process.argv.slice(1),m=JSON.parse(require("fs").readFileSync(f));m[".ai/skills/iac-conventions/SKILL.md"]=h;require("fs").writeFileSync(f,JSON.stringify(m))' "$D/.ai/lucid-manifest.json" "$(git -C "$D" hash-object .ai/skills/iac-conventions/SKILL.md)"
 (cd "$D" && node scripts/ai-sync.mjs >/dev/null); commit "$D"
 inst "$D" update; eq 0 $? "update"
 [ ! -e "$D/.ai/skills/iac-conventions" ] && [ ! -e "$D/.claude/skills/iac-conventions" ]; eq 0 $? "skill retiré supprimé partout"
 git -C "$D" switch -q main; git -C "$D" merge -q --ff-only "$(git -C "$D" branch --list 'chore/update-lucid-*' --format='%(refname:short)')"
 inst "$D" update; eq 0 $? "update à jour"; has "déjà à jour" "$OUT" "rien à faire"
+
+# 7. fichiers de lucid modifiés dans le projet : gardés, version de lucid dans .lucid-merge/
+D="$(repo)"; mkdir -p "$D/scripts"; echo "// release du projet" > "$D/scripts/release.mjs"; commit "$D"
+inst "$D" init; eq 0 $? "init avec un fichier du projet au chemin de lucid"
+eq "// release du projet" "$(cat "$D/scripts/release.mjs")" "fichier du projet gardé"
+cmp -s "$ROOT/scripts/release.mjs" "$D/.lucid-merge/scripts/release.mjs"; eq 0 $? "version de lucid dans .lucid-merge"
+has "à fusionner" "$(git -C "$D" log -1 --format=%b)" "commit signale la fusion"
+has "scripts/release.mjs" "$OUT" "fichier à fusionner listé"
+has "merge-check" "$(cat "$D/lucid.just")" "just check bloque tant que .lucid-merge existe"
+[ -f "$D/.ai/lucid-manifest.json" ]; eq 0 $? "manifeste écrit"
+# fusion faite (le projet garde sa version), puis update : lucid inchangé → rien à refusionner
+git -C "$D" switch -q main; git -C "$D" merge -q --ff-only chore/integrate-lucid
+git -C "$D" rm -rq .lucid-merge; git -C "$D" commit -qm "chore: fusionne lucid"
+M="$D/.ai/lucid-manifest.json"
+# un fichier intact (contenu posé par la dernière install, d'après le manifeste) est remplacé
+echo "// ancienne version de lucid" > "$D/scripts/vision.mjs"
+node -e 'const [f,h]=process.argv.slice(1),m=JSON.parse(require("fs").readFileSync(f));m["scripts/vision.mjs"]=h;require("fs").writeFileSync(f,JSON.stringify(m))' "$M" "$(git -C "$D" hash-object scripts/vision.mjs)"
+# un fichier modifié à la main que lucid n'a pas changé depuis → gardé, rien à fusionner
+echo "# perso" >> "$D/scripts/ci.sh"; commit "$D"
+inst "$D" update; eq 0 $? "update avec manifeste"
+cmp -s "$ROOT/scripts/vision.mjs" "$D/scripts/vision.mjs"; eq 0 $? "fichier intact remplacé"
+eq "// release du projet" "$(cat "$D/scripts/release.mjs")" "fichier fusionné gardé"
+[ ! -e "$D/.lucid-merge/scripts/release.mjs" ]; eq 0 $? "lucid inchangé : pas de nouvelle fusion"
+has "# perso" "$(cat "$D/scripts/ci.sh")" "modif locale gardée"
+[ ! -e "$D/.lucid-merge/scripts/ci.sh" ]; eq 0 $? "modif locale, lucid inchangé : rien à fusionner"
 finish

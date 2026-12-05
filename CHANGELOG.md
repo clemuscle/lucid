@@ -1,6 +1,16 @@
 # Changelog
 
-Format : une section par version taguée `vX.Y.Z` (SemVer). Installer une version : `npx github:clemuscle/lucid#vX.Y.Z init`.
+Format : une section par version taguée `vX.Y.Z` (SemVer). Installer une version : `npx --allow-git=root github:clemuscle/lucid#vX.Y.Z init`.
+
+## v2.1.0 — 2026-12-05
+
+### Fonctionnalités
+- `update` n'écrase plus un fichier de lucid modifié dans le projet : il est gardé, la version de lucid va dans
+  `.lucid-merge/` à fusionner (`just check` échoue tant que le dossier existe). Intact = contenu posé par la dernière
+  install (`.ai/lucid-manifest.json`) ou une version publiée de lucid (`scripts/known-hashes.json`, qui couvre aussi
+  les projets installés avant ce manifeste).
+- Fichier retiré de lucid mais modifié dans le projet : gardé et signalé, plus supprimé.
+- `lucid.yml` : runner réglable par la variable de dépôt `RUNNER` (ex. `self-hosted`), sinon `ubuntu-latest`.
 
 ## v2.0.0 — 2026-12-05
 

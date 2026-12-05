@@ -12,10 +12,11 @@ sur Claude Code ou OpenCode et des garde-fous qu'aucun agent ne peut contourner.
 ## Installer dans un projet (neuf ou existant)
 ```bash
 cd mon-projet                    # dossier vide, nouveau dépôt ou projet existant (arbre git propre)
-npx github:clemuscle/lucid#v2.0.0 init     # --dry-run pour voir sans écrire
-npx github:clemuscle/lucid#v2.1.0 update   # plus tard : passer à une autre version (CHANGELOG.md)
+npx --allow-git=root github:clemuscle/lucid#v2.0.0 init     # --dry-run pour voir sans écrire
+npx --allow-git=root github:clemuscle/lucid#v2.1.0 update   # plus tard : passer à une autre version (CHANGELOG.md)
 ```
 Épingle toujours une version taguée (`#vX.Y.Z`) : sans elle, `npx` prend l'état courant de `main`.
+`--allow-git=root` : npm ≥ 12 refuse par défaut les paquets git (`EALLOWGIT`) ; l'option l'autorise pour cette commande seulement (sans effet sur npm < 12).
 Prérequis : Node ≥ 20 et git. L'installeur liste ce qui manque, avec le lien d'installation, sans rien installer à ta place :
 
 | Outil | Pourquoi | Où |
@@ -31,7 +32,10 @@ Ce que l'installeur fait seul :
 - stack détectée (`package.json` + npm/pnpm/yarn/bun, `go.mod`, `Cargo.toml`) → recettes `ci-setup`, `fmt`, `lint`,
   `typecheck`, `test` remplies ; sinon elles restent « non configuré » (fail-closed : la CI reste rouge) ;
 - remote GitLab ou `.gitlab-ci.yml` présent → `include` de `.gitlab/lucid.gitlab-ci.yml` ajouté ;
-- branche d'une install précédente déjà mergée → supprimée.
+- branche d'une install précédente déjà mergée → supprimée ;
+- fichier de lucid que le projet a modifié → jamais écrasé : la nouvelle version va dans `.lucid-merge/`, à fusionner
+  (à la main ou « fusionne .lucid-merge/ » à un agent), puis le dossier est supprimé. `just check` échoue d'ici là ;
+- CI sur un runner à toi : variable de dépôt `RUNNER` (ex. `self-hosted`) ; setup propre au projet : recette `ci-setup`.
 
 Puis protège la forge (le vrai garde-fou, `guard.sh` n'est qu'un filet côté agent) :
 ```bash
@@ -127,7 +131,7 @@ agents/commandes/skills dans `.ai/` (un nom différent de ceux de lucid, sinon `
 
 ## Développer lucid
 `npm test` lance les tests du socle (`tests/*.test.sh` : garde-fou, conventions, `ci.sh`, `forge-protect`, installeur, vision),
-aussi exécutés par la CI `socle.yml`. Le gabarit `lucid.yml` ne tourne pas sur ce dépôt. Release : `CHANGELOG.md`, puis tag `vX.Y.Z`.
+aussi exécutés par la CI `socle.yml`. Le gabarit `lucid.yml` ne tourne pas sur ce dépôt. Fichier de lucid modifié → `node scripts/install.mjs hashes` (vérifié par les tests). Release : `CHANGELOG.md`, puis tag `vX.Y.Z`.
 
 ## Crédits
 Board agile, contrats JSON entre agents, rôles et portes humaines inspirés de

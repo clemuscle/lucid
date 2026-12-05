@@ -8,6 +8,7 @@ for f in .ai/config.json .ai/graph.json .ai/harness/*.json board/schema/*.json b
   node -e 'JSON.parse(require("fs").readFileSync(process.argv[1], "utf8"))' "$f" 2>/dev/null; eq 0 $? "JSON $f"
 done
 node scripts/ai-sync.mjs --check >/dev/null 2>&1; eq 0 $? "ai-sync --check (lance just ai-sync)"
+node scripts/install.mjs hashes --check >/dev/null 2>&1; eq 0 $? "known-hashes à jour (node scripts/install.mjs hashes)"
 node scripts/board.mjs validate >/dev/null 2>&1; eq 0 $? "board.mjs validate"
 for f in scripts/*.sh scripts/hooks/*.sh; do [ -x "$f" ]; eq 0 $? "exécutable $f"; done
 finish

@@ -9,7 +9,10 @@ scan:
 quick: fmt lint
 
 # --- Definition of Done : exécutée par la CI (lucid.yml), pas en local ---
-check: vision ai-check board-check lint typecheck test scan
+check: merge-check vision ai-check board-check lint typecheck test scan
+# Échoue tant qu'une mise à jour de lucid attend une fusion (.lucid-merge/, voir la sortie de l'update)
+merge-check:
+    @if [ -d .lucid-merge ]; then echo "✗ .lucid-merge/ : fusionne ces fichiers de lucid dans les tiens, puis supprime le dossier"; find .lucid-merge -type f; exit 1; fi
 
 # --- CI de la forge (gh ou glab) : statut du commit courant / attente de la fin ---
 ci:
