@@ -2,6 +2,13 @@
 
 Format : une section par version taguée `vX.Y.Z` (SemVer). Installer une version : `npx --allow-git=root github:clemuscle/lucid#vX.Y.Z init`.
 
+## v2.1.1 — 2026-12-05
+
+### Corrections
+- `guard.sh` : bloque aussi `git push --follow-tags`, un tag entre guillemets, et la création de tag par l'API
+  (`gh api … ref=refs/tags/…`, `glab api … tag_name=…`). Remontés de boutique.
+- `just wt` : part de `origin/main` à jour (après un fetch), plus d'un `main` local en retard.
+
 ## v2.1.0 — 2026-12-05
 
 ### Fonctionnalités

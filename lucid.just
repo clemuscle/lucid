@@ -64,8 +64,9 @@ release-notes:
 branch-check:
     bash scripts/hooks/git-conventions.sh branch
 
-# Worktree manuel depuis main (le mode auto crée les siens) : just wt feat US-3-export-csv
+# Worktree manuel depuis origin/main à jour (le mode auto crée les siens) : just wt feat US-3-export-csv
 wt type name:
-    git worktree add .worktrees/{{name}} -b {{type}}/{{name}} main
+    git fetch -q origin main
+    git worktree add .worktrees/{{name}} -b {{type}}/{{name}} origin/main
 wt-rm name:
     git worktree remove .worktrees/{{name}}

@@ -32,6 +32,13 @@ g 0 "git tag -l"
 g 2 "git push origin v1.2.0"
 g 2 "git push --tags"
 g 2 "gh release create v1.0.0"
+g 2 "git push --follow-tags"
+g 2 "git push origin 'v1.2.0'"
+g 2 'git push origin "v1.2.0"'
+g 2 "git tag 'v1.2.0'"
+g 2 "gh api repos/o/r/git/refs --method POST --field ref=refs/tags/v1.0.0"
+g 2 "glab api projects/1/repository/tags --method POST -f tag_name=v1.0.0 -f ref=main"
+g 0 "gh api repos/o/r/git/refs/tags"
 # forge, infra, board, vision
 g 0 "gh pr create --base main --fill"
 g 0 "gh run rerun 123 --failed"
