@@ -12,10 +12,11 @@ sur Claude Code ou OpenCode et des garde-fous qu'aucun agent ne peut contourner.
 ## Installer dans un projet (neuf ou existant)
 ```bash
 cd mon-projet                    # dossier vide, nouveau dépôt ou projet existant (arbre git propre)
-npx github:clemuscle/lucid#v2.0.0 init     # --dry-run pour voir sans écrire
-npx github:clemuscle/lucid#v2.1.0 update   # plus tard : passer à une autre version (CHANGELOG.md)
+npx --allow-git=root github:clemuscle/lucid#v2.0.0 init     # --dry-run pour voir sans écrire
+npx --allow-git=root github:clemuscle/lucid#v2.1.0 update   # plus tard : passer à une autre version (CHANGELOG.md)
 ```
 Épingle toujours une version taguée (`#vX.Y.Z`) : sans elle, `npx` prend l'état courant de `main`.
+`--allow-git=root` : npm ≥ 12 refuse par défaut les paquets git (`EALLOWGIT`) ; l'option l'autorise pour cette commande seulement (sans effet sur npm < 12).
 Prérequis : Node ≥ 20 et git. L'installeur liste ce qui manque, avec le lien d'installation, sans rien installer à ta place :
 
 | Outil | Pourquoi | Où |

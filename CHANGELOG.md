@@ -1,6 +1,6 @@
 # Changelog
 
-Format : une section par version taguée `vX.Y.Z` (SemVer). Installer une version : `npx github:clemuscle/lucid#vX.Y.Z init`.
+Format : une section par version taguée `vX.Y.Z` (SemVer). Installer une version : `npx --allow-git=root github:clemuscle/lucid#vX.Y.Z init`.
 
 ## v2.0.0 — 2026-12-05
 

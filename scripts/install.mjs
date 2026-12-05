@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Installe ou met à jour lucid dans le projet courant. Zéro dépendance.
-//   npx github:clemuscle/lucid#vX.Y.Z init     (projet neuf ou existant ; épingle une version taguée)
-//   npx github:clemuscle/lucid#vX.Y.Z update   (passer à une autre version de lucid)
+//   npx --allow-git=root github:clemuscle/lucid#vX.Y.Z init     (projet neuf ou existant ; épingle une version taguée)
+//   npx --allow-git=root github:clemuscle/lucid#vX.Y.Z update   (passer à une autre version de lucid)
 //   ... --dry-run                            (affiche sans rien écrire)
 // N'écrase jamais un fichier du projet : les fichiers de lucid sont à côté, ancrés par une ligne
 // (justfile → lucid.just, lefthook.yml → lefthook-lucid.yml, AGENTS.md/.gitignore → bloc balisé).
@@ -33,7 +33,7 @@ const SEED = [
   ".github/dependabot.yml", "docs/README.md", "docs/architecture.md", "docs/adr/.gitkeep", "docs/vision-history/.gitkeep", "docs/lessons/", ".devcontainer/",
 ];
 
-if (!["init", "update"].includes(cmd)) fail("usage : npx github:clemuscle/lucid init | update [--dry-run]");
+if (!["init", "update"].includes(cmd)) fail("usage : npx --allow-git=root github:clemuscle/lucid#vX.Y.Z init | update [--dry-run]");
 if (path.resolve(SRC) === path.resolve(DEST)) fail("lance-moi depuis ton projet, pas depuis lucid");
 try { git("rev-parse", "--git-dir"); } catch {
   if (DRY) fail("pas un dépôt git : sans --dry-run, `init` lance `git init -b main`");
