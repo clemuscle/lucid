@@ -88,5 +88,7 @@ Une demande contredit la vision → tu ne choisis pas. Tu cites la section et de
 - Pas de réponse performative (« Parfait ! ») : reformuler, vérifier, puis agir.
 
 ## Conventions
+- `.lucid-merge/<f>` = nouvelle version lucid d'un fichier adapté par le projet : fusionne dans `<f>` (garde les adaptations,
+  prends les apports), supprime `.lucid-merge/`, `just ai-sync`. Un choix ambigu → demande à l'humain.
 - Fichiers lus par les agents : titres `#`/`##`, puces, tableaux. Aucune prose, aucune redite. Un fait à un seul endroit.
 - Les règles propres au projet sont sous ce bloc, dans `AGENTS.md`. En cas de conflit, la règle du projet est signalée à l'humain.

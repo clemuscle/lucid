@@ -32,7 +32,10 @@ Ce que l'installeur fait seul :
 - stack détectée (`package.json` + npm/pnpm/yarn/bun, `go.mod`, `Cargo.toml`) → recettes `ci-setup`, `fmt`, `lint`,
   `typecheck`, `test` remplies ; sinon elles restent « non configuré » (fail-closed : la CI reste rouge) ;
 - remote GitLab ou `.gitlab-ci.yml` présent → `include` de `.gitlab/lucid.gitlab-ci.yml` ajouté ;
-- branche d'une install précédente déjà mergée → supprimée.
+- branche d'une install précédente déjà mergée → supprimée ;
+- fichier de lucid que le projet a modifié → jamais écrasé : la nouvelle version va dans `.lucid-merge/`, à fusionner
+  (à la main ou « fusionne .lucid-merge/ » à un agent), puis le dossier est supprimé. `just check` échoue d'ici là ;
+- CI sur un runner à toi : variable de dépôt `RUNNER` (ex. `self-hosted`) ; setup propre au projet : recette `ci-setup`.
 
 Puis protège la forge (le vrai garde-fou, `guard.sh` n'est qu'un filet côté agent) :
 ```bash
@@ -128,7 +131,7 @@ agents/commandes/skills dans `.ai/` (un nom différent de ceux de lucid, sinon `
 
 ## Développer lucid
 `npm test` lance les tests du socle (`tests/*.test.sh` : garde-fou, conventions, `ci.sh`, `forge-protect`, installeur, vision),
-aussi exécutés par la CI `socle.yml`. Le gabarit `lucid.yml` ne tourne pas sur ce dépôt. Release : `CHANGELOG.md`, puis tag `vX.Y.Z`.
+aussi exécutés par la CI `socle.yml`. Le gabarit `lucid.yml` ne tourne pas sur ce dépôt. Fichier de lucid modifié → `node scripts/install.mjs hashes` (vérifié par les tests). Release : `CHANGELOG.md`, puis tag `vX.Y.Z`.
 
 ## Crédits
 Board agile, contrats JSON entre agents, rôles et portes humaines inspirés de

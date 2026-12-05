@@ -1,6 +1,6 @@
 {
   "name": "lucid",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "description": "lucid — socle de projet piloté par agents IA : npx github:clemuscle/lucid#vX.Y.Z init | update",
   "private": true,
   "type": "module",

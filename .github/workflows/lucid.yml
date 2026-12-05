@@ -19,7 +19,8 @@ jobs:
   check:
     # Gabarit livré aux projets : ne tourne pas sur le dépôt du socle lui-même.
     if: github.repository != 'clemuscle/lucid'
-    runs-on: ubuntu-latest
+    # Runner : variable de dépôt RUNNER (ex. self-hosted), sinon ubuntu-latest.
+    runs-on: ${{ vars.RUNNER || 'ubuntu-latest' }}
     timeout-minutes: 20
     steps:
       # Actions épinglées par SHA (Dependabot les met à jour) ; versions d'outils épinglées (à monter à la main).
