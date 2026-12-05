@@ -1,4 +1,5 @@
-# Garde-fous déterministes : ils s'appliquent à l'humain ET à l'agent.
+# Garde-fous déterministes et rapides : ils s'appliquent à l'humain ET à l'agent.
+# Tests, build et scans complets : en CI uniquement (just check dans lucid.yml).
 pre-commit:
   parallel: true
   commands:
@@ -13,8 +14,8 @@ pre-commit:
     vision:
       glob: "docs/vision.md"
       run: node scripts/vision.mjs check
-    fmt:
-      run: just fmt
+    quick:
+      run: just quick
 commit-msg:
   commands:
     conventional:
@@ -23,5 +24,3 @@ pre-push:
   commands:
     branch:
       run: bash scripts/hooks/git-conventions.sh branch
-    check:
-      run: just check

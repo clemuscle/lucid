@@ -1,5 +1,5 @@
 <!-- Titre = Conventional Commits : type(scope): description  (≤ 72 car.)
-     Cible : dev (feat/fix/…), main (release/x.y.z, hotfix/x.y.z). Une PR = une US ou un problème. -->
+     Cible : main (trunk-based). Une PR = une US ou un problème. -->
 
 ## Problème
 <!-- Ce qui est cassé ou manque, constaté. Erreur exacte / comportement observé vs attendu. Pas de « fix ça ». -->
@@ -12,10 +12,8 @@
 - 
 
 ## Preuve
-<!-- Sortie de la commande qui valide (extrait). -->
-```
-$ just check
-```
+<!-- Lien du run CI vert sur le dernier commit (just check), + extrait utile si besoin. -->
+- CI : 
 
 ## Risques / rollback
 - Risque : 

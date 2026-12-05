@@ -15,7 +15,7 @@ cd mon-projet                              # un dépôt git, arbre propre (proje
 npx github:clemuscle/lucid init         # --dry-run pour voir sans écrire
 npx github:clemuscle/lucid update       # plus tard : nouvelle version de lucid
 ```
-L'installeur crée `dev` si besoin, travaille sur une branche `chore/integrate-lucid` (commit fait, à merger vers `dev`)
+L'installeur travaille sur une branche `chore/integrate-lucid` (commit fait, PR vers `main`)
 et **n'écrase aucun fichier du projet** :
 
 | Si ton projet a déjà… | lucid |
@@ -25,7 +25,7 @@ et **n'écrase aucun fichier du projet** :
 | `AGENTS.md`, `.gitignore` | ajoute un bloc balisé `lucid:start/end` en tête, ton contenu reste |
 | `CLAUDE.md` | ajoute `@AGENTS.md` en tête |
 | `.claude/settings.json`, `opencode.json` | fusionne ses garde-fous (permissions, hooks), tes réglages restent |
-| CI, `docs/`, `scripts/` | ne touche à rien : CI dans `lucid.yml`, docs créées seulement si absentes |
+| CI, `docs/`, `scripts/` | ne touche à rien : CI dans `lucid.yml` (GitHub) ou `.gitlab/lucid.gitlab-ci.yml` (à inclure), docs créées seulement si absentes |
 
 `update` remplace uniquement les fichiers de lucid (`scripts/` de lucid, `.ai/agents|commands|skills|templates|harness`,
 `board/schema/`, templates de docs) et le contenu des blocs balisés. Pour adapter un skill de lucid, copie-le sous un autre nom.
@@ -40,7 +40,8 @@ claude                      # ou : opencode
    une hypothèse à tester ou une question non bloquante avec échéance. Le résultat : `docs/vision.md`.
 2. **`just vision-approve`** dans ton terminal. Toi seul peux le faire : un agent est bloqué par le hook,
    et le script exige un terminal interactif. Si la vision change ensuite, elle doit être réapprouvée.
-3. Configure `fmt / lint / typecheck / test` dans le `justfile` (fail-closed tant que ce n'est pas fait : la CI `lucid.yml` reste rouge d'ici là).
+3. Configure `fmt / lint / typecheck / test` dans le `justfile` (fail-closed tant que ce n'est pas fait : la CI reste rouge d'ici là).
+   Authentifie `gh` ou `glab` : les agents suivent et relancent la CI eux-mêmes.
 4. **`/spec`** : po et architect transforment le périmètre MVP en specs et US, sans redemander ce que la vision tranche déjà.
 
 ## Ensuite, au quotidien
@@ -48,14 +49,15 @@ claude                      # ou : opencode
 |---|---|
 | `/grill` | démarrer, ou reprendre/corriger la vision |
 | `/spec [besoin]` | spec + US (exige une vision approuvée), porte : validation du backlog |
-| `/build [US-n]` | une US en TDD, `just check`, DoD, passage en review |
-| `/review [US-n]` | qa + security en parallèle, done ou retour en dev |
+| `/build [US-n]` | une US, PR vers `main`, CI verte (DoD), passage en review |
+| `/review [US-n]` | qa + security en parallèle, done ou retour en in_progress |
 | `/status` | reprise de session : vision, board, portes ouvertes, blocages |
 | `/retro` | apprentissages → diffs proposés sur AGENTS.md et les skills |
-| `/ship` | PR/MR vers `dev` (template, traçabilité agents/modèle/humain) |
-| `/release` | `dev` → `main` : semver + changelog (`just release-notes`), tag humain |
+| `/ship` | push, PR/MR vers `main` (template, traçabilité), suivi de la CI jusqu'au vert |
+| `/release` | semver + changelog (`just release-notes`) ; le tag `vX.Y.Z` déclenche la prod |
 | `just loop` | boucle autonome (devcontainer) : un agent neuf par itération |
 | `just loop-dry` / `just loop-stop` | prévisualiser / arrêter proprement la boucle |
+| `just quick` / `just ci` / `just ci-wait` | fmt + lint local / statut CI du commit / attente de la CI |
 | `just board` | board HTML |
 
 ## Les 4 mécanismes
@@ -69,12 +71,16 @@ claude                      # ou : opencode
 3. **Boucle** — `scripts/loop.mjs` : un nouveau processus d'agent par itération (contexte neuf, mémoire = fichiers).
    Finit ce qui est commencé avant de commencer autre chose, met une US en `blocked` avec preuve après
    2 échecs, s'arrête après 3 itérations sans progrès, au budget, ou à une porte humaine.
-4. **Garde-fous** — `just check` (= DoD) via hook agent, lefthook et CI ; `guard.sh` bloque `--no-verify`,
-   push forcé, `apply/destroy/delete` infra, écriture directe du board et approbation de la vision.
+4. **Garde-fous** — DoD = `just check` vert en CI sur le commit (hook agent `dod-gate.sh`) ; lefthook en local
+   (secrets, fmt, lint, commits) ; `guard.sh` bloque `--no-verify`, push forcé, push sur `main`, `apply/destroy/delete`
+   infra, écriture directe du board, approbation de la vision, et merge/tag si `.ai/config.json` `autonomy` ne l'autorise pas.
 
 ## Git, doc, apprentissage
-- **Git flow** : `<type>/US-n-slug` → `dev` (env de test) → `release/x.y.z` → `main` + tag semver ; `hotfix/x.y.z` depuis `main`.
-  Conventional Commits vérifiés par lefthook, push direct sur `dev`/`main` bloqué. Skill `git-workflow`.
+- **Trunk-based** : `<type>/[US-n-]slug` (courte) → PR → `main` → non-prod ; tag `vX.Y.Z` → prod (approbation).
+  Environnements : `prod` + un non-prod minimum, config par surcharges. Skills `git-workflow`, `delivery`.
+- **Pipelines, jamais en local** : build, tests, scans, déploiement en CI ; Dependabot + scan CVE quotidien.
+- **Posture** : agents ingénieurs seniors, mode « lazy senior dev » (skill `engineering`, inspiré de ponytail).
+- **Autonomie** : push, PR, suivi et relance CI par les agents ; merge et tag réglables par projet (`.ai/config.json` `autonomy`).
 - **Doc reprenable** : `docs/README.md` → par composant une DEX (exploitation), des FEX (incidents pas à pas) et ses ADR.
   La vision est archivée à chaque approbation (`docs/vision-history/`) ; la changer exige un ADR.
 - **Leçons** : chaque erreur d'agent → `docs/lessons/<catégorie>/`, lue avant les tâches suivantes.
@@ -86,4 +92,5 @@ agents/commandes/skills dans `.ai/` (un nom différent de ceux de lucid, sinon `
 
 ## Crédits
 Board agile, contrats JSON entre agents, rôles et portes humaines inspirés de
-[clemuscle/agile-agents-socle](https://github.com/clemuscle/agile-agents-socle). Voir `.ai/NOTICE`.
+[clemuscle/agile-agents-socle](https://github.com/clemuscle/agile-agents-socle). Posture « lazy senior dev » inspirée de
+[DietrichGebert/ponytail](https://github.com/DietrichGebert/ponytail) (MIT). Voir `.ai/NOTICE`.

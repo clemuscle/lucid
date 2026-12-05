@@ -7,27 +7,27 @@ Le relecteur n'est JAMAIS l'auteur (ni le même agent, ni la même instance). To
 pas de remerciement, pas de défense, pas d'attaque.
 
 ## Demander (auteur)
-La demande se suffit à elle-même : le relecteur n'a pas ton historique de session.
+La demande se suffit à elle-même : le relecteur n'a pas ton historique.
 ```
-US/tâche : <id> — <objectif>.  Diff : git diff dev...<branche>  (ou fichiers listés)
-Critères : <liste>.  Preuve : <sortie just check>.
+US/tâche : <id> — <objectif>.  Diff : git diff main...<branche>
+Critères : <liste>.  Preuve : <lien du run CI vert ou sortie de just ci>.
 Choix non évidents : <choix → raison>.  Points à vérifier en priorité : <liste>.
 Hors périmètre volontaire : <liste>.
 ```
-« Il faut le contexte de ma session » n'est pas acceptable : ce contexte doit être dans la demande.
 
 ## Faire (relecteur)
-Lis → comprends → vérifie (exécute les tests, lis le code appelé) → évalue → réponds.
+Lis → comprends → vérifie (tests, code appelé, logs CI) → évalue → réponds.
 Chaque remarque : `[bloquant|important|mineur] fichier:ligne — constat — pourquoi (référence) — proposition`.
-Références : test qui échoue, code existant qui fonctionne, doc de la stack, ADR, section de la vision.
-**Bloquant (retour en dev)** si : casse une feature existante, contexte insuffisant pour juger, code incorrect pour
-la stack, incompatible avec le legacy, conflit avec la vision ou un ADR.
-Doute → question précise (« X est-il appelé avec null depuis Y ? »), pas une affirmation.
+Références : test qui échoue, code existant, doc officielle de la stack, norme, ADR, section de la vision.
+**Bloquant** si : casse une feature existante, contexte insuffisant pour juger, code incorrect pour la stack,
+incompatible avec l'existant, conflit avec la vision ou un ADR, faille de sécurité, observabilité absente sur un chemin critique.
+**Important** : sur-ingénierie (abstraction, option, dépendance non demandées : skill `engineering` §2-3).
+Doute → question précise, pas une affirmation. Pas de remarque de style (le linter s'en charge).
 Verdict : APPROVE | CHANGES_REQUESTED + liste terse.
 
 ## Recevoir (auteur)
-1. Reformule techniquement chaque remarque (ce qui est demandé, où). Pas clair → question précise, rien d'autre.
-2. Vérifie avant d'implémenter : est-ce vrai pour ce code (reproduis, lis, teste) ?
-3. Fondée → implémente, une remarque à la fois, test à l'appui. Non fondée → réponds avec la preuve technique.
+1. Reformule techniquement chaque remarque. Pas clair → question précise, rien d'autre.
+2. Vérifie avant d'implémenter : est-ce vrai pour ce code ?
+3. Fondée → corrige, une remarque à la fois. Non fondée → réponds avec la preuve technique.
 4. Réponse : `<remarque> → corrigé (commit abc123) | refusé : <preuve> | question : <…>`.
 Interdits : « Parfait ! », « Bien vu ! », implémenter sans vérifier, tout accepter pour clore.

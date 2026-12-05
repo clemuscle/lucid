@@ -1,16 +1,26 @@
 name: lucid
+# Definition of Done (just check) sur chaque PR et sur main ; scan CVE quotidien.
+# Déploiements (merge → non-prod, tag → prod avec approbation) : workflow du projet, skill `delivery`.
 on:
   pull_request:
-    branches: [dev, main]
+    branches: [main]
   push:
-    branches: [dev, main]
+    branches: [main]
+    tags: ["v*.*.*"]
+  schedule:
+    - cron: "17 5 * * *"
+  workflow_dispatch:
 permissions:
   contents: read
+concurrency:
+  group: lucid-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 jobs:
   check:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
-      # En prod, épingle ces actions par SHA (skill iac-conventions)
+      # Épingle ces actions par SHA dans le projet (skill delivery) ; Dependabot les tient à jour.
       - uses: actions/checkout@v4
         with: { fetch-depth: 0 }
       - uses: actions/setup-node@v4
@@ -20,5 +30,5 @@ jobs:
         run: |
           curl -sSfL https://raw.githubusercontent.com/aquasecurity/trivy/main/contrib/install.sh | sh -s -- -b /usr/local/bin
           curl -sSfL https://github.com/gitleaks/gitleaks/releases/download/v8.21.2/gitleaks_8.21.2_linux_x64.tar.gz | tar xz -C /usr/local/bin gitleaks
-      # Ajoute ici le setup de ta stack (setup-go, pnpm...)
-      - run: just check
+      # Ajoute ici le setup de ta stack (setup-go, pnpm...) avec son cache
+      - run: just ${{ github.event_name == 'schedule' && 'scan' || 'check' }}

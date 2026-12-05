@@ -11,6 +11,8 @@ But : un humain ou un agent qui découvre le composant sait l'exploiter sans dem
 - Versions exactes (pas « dernière »). Config : ce qu'il faut pour comprendre, pas un dump.
 - Secrets : uniquement où ils sont (nom du secret, coffre), jamais la valeur.
 - Liens : code, config, ADR, FEX, vision. Un fait n'est écrit qu'à un endroit ; ailleurs, un lien.
+- Observabilité : où regarder en premier, logs, métriques, alertes, tableaux de bord, statut côté utilisateurs.
+- CVE sans correctif : exception (CVE, raison, date de revue) dans la DEX.
 
 ## FEX — `docs/components/<c>/fex/FEX-NNN-slug.md` (une par incident reproductible)
 But : quelqu'un sous pression suit la procédure pas à pas sans réfléchir.
@@ -18,6 +20,6 @@ But : quelqu'un sous pression suit la procédure pas à pas sans réfléchir.
 - Chaque étape : une action, la commande exacte, puis un branchement par sortie possible (sortie A → étape n).
 - Toujours une étape de vérification finale et une escalade.
 - Ajoute la ligne dans « Incidents connus » de la DEX.
-- Rejoue la procédure si possible (env dev) avant de la déclarer fiable ; sinon indique « non rejouée ».
+- Rejoue la procédure si possible (env non-prod) avant de la déclarer fiable ; sinon indique « non rejouée ».
 
 Style : phrases courtes, tableaux, commandes. Pas d'introduction ni de conclusion.

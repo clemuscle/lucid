@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Prochaine version semver + changelog, déduits des Conventional Commits depuis le dernier tag vX.Y.Z.
 // Zéro dépendance. N'écrit et ne tague RIEN : la release est une porte humaine.
-//   node scripts/release.mjs [--from <ref>] [--to <ref>]   (défaut : dernier tag → dev)
+//   node scripts/release.mjs [--from <ref>] [--to <ref>]   (défaut : dernier tag → main)
 import { execSync } from "node:child_process";
 
 const argv = process.argv.slice(2);
@@ -9,8 +9,8 @@ const opt = (k, d) => (argv.includes(k) ? argv[argv.indexOf(k) + 1] : d);
 const git = (c) => execSync(`git ${c}`, { stdio: ["ignore", "pipe", "ignore"] }).toString().trim();
 
 let last = "";
-try { last = git("describe --tags --abbrev=0 --match 'v[0-9]*.[0-9]*.[0-9]*' " + opt("--to", "dev")); } catch {}
-const from = opt("--from", last), to = opt("--to", "dev");
+try { last = git("describe --tags --abbrev=0 --match 'v[0-9]*.[0-9]*.[0-9]*' " + opt("--to", "main")); } catch {}
+const from = opt("--from", last), to = opt("--to", "main");
 const SEP = "\u001e";
 const raw = git(`log --format=%H%x1f%s%x1f%b${SEP} ${from ? `${from}..${to}` : to}`);
 const commits = raw.split(SEP).map((c) => c.trim()).filter(Boolean).map((c) => {

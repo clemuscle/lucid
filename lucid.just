@@ -5,8 +5,17 @@ scan:
     gitleaks detect --no-banner --redact
     trivy fs --scanners vuln,misconfig,secret --exit-code 1 --severity HIGH,CRITICAL --skip-dirs .worktrees .
 
-# --- Gate unique = Definition of Done ---
+# --- Local rapide (avant commit) ---
+quick: fmt lint
+
+# --- Definition of Done : exécutée par la CI (lucid.yml), pas en local ---
 check: vision ai-check board-check lint typecheck test scan
+
+# --- CI de la forge (gh ou glab) : statut du commit courant / attente de la fin ---
+ci:
+    bash scripts/ci.sh
+ci-wait:
+    bash scripts/ci.sh wait
 
 # --- Vision (porte d'entrée du projet) ---
 # Vérifie la vision (structure, marqueurs, tableaux, questions bloquantes)
@@ -41,7 +50,7 @@ board-check:
 board:
     node scripts/board.mjs render && echo "→ ouvre board/board.html"
 
-# --- Git flow : feat|fix|…/* → dev → main (release) ---
+# --- Git trunk-based : <type>/* → PR → main ; tag vX.Y.Z → prod ---
 # Prochaine version semver + changelog depuis les commits (n'écrit rien)
 release-notes:
     node scripts/release.mjs
@@ -49,8 +58,8 @@ release-notes:
 branch-check:
     bash scripts/hooks/git-conventions.sh branch
 
-# Worktree manuel depuis dev (le mode auto crée les siens) : just wt feat US-3-export-csv
+# Worktree manuel depuis main (le mode auto crée les siens) : just wt feat US-3-export-csv
 wt type name:
-    git worktree add .worktrees/{{name}} -b {{type}}/{{name}} dev
+    git worktree add .worktrees/{{name}} -b {{type}}/{{name}} main
 wt-rm name:
     git worktree remove .worktrees/{{name}}

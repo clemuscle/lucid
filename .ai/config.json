@@ -10,6 +10,11 @@
     "read":  { "claude": "Read, Grep, Glob, Bash", "opencode": { "write": false, "edit": false, "bash": true } },
     "write": { "claude": "Read, Grep, Glob, Bash, Edit, Write", "opencode": { "write": true, "edit": true, "bash": true } }
   },
+  "autonomy": {
+    "$comment": "Ce que les agents font seuls sur la forge. Toujours permis : push de branche, PR/MR, lecture et relance de la CI. merge = merge des PR sur main ; release = tag vX.Y.Z (déclenche la prod). true seulement sur décision humaine. Appliqué par scripts/hooks/guard.sh.",
+    "merge": false,
+    "release": false
+  },
   "loop": {
     "$comment": "Commande headless lancée à chaque itération ({prompt} est remplacé). Un nouveau processus = un contexte neuf.",
     "harness": "claude",

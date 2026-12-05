@@ -20,15 +20,17 @@ const git = (...a) => execFileSync("git", a, { cwd: DEST, stdio: ["ignore", "pip
 
 // Fichiers de lucid : remplacés à chaque init/update.
 const OWNED = [
-  "scripts/ai-sync.mjs", "scripts/board.mjs", "scripts/loop.mjs", "scripts/vision.mjs", "scripts/release.mjs",
+  "scripts/ai-sync.mjs", "scripts/board.mjs", "scripts/loop.mjs", "scripts/vision.mjs", "scripts/release.mjs", "scripts/ci.sh",
   "scripts/hooks/", "board/schema/", ".ai/agents/", ".ai/commands/", ".ai/skills/", ".ai/templates/", ".ai/harness/",
-  ".ai/AGENTS.lucid.md", ".ai/gitignore.lucid", ".ai/NOTICE", "lucid.just", "lefthook-lucid.yml", ".github/workflows/lucid.yml",
+  ".ai/AGENTS.lucid.md", ".ai/gitignore.lucid", ".ai/NOTICE", "lucid.just", "lefthook-lucid.yml", ".github/workflows/lucid.yml", ".gitlab/lucid.gitlab-ci.yml",
   "docs/components/_template/", "docs/vision.template.md", "specs/_template/",
 ];
+// Anciens fichiers de lucid, supprimés à l'update (renommés ou retirés).
+const REMOVED = [".ai/skills/iac-conventions/"];
 // Fichiers de départ : créés s'ils manquent, ensuite ils appartiennent au projet.
 const SEED = [
   ".ai/config.json", ".ai/graph.json", "board/backlog.json", "board/board.json", "justfile", "lefthook.yml",
-  "docs/README.md", "docs/architecture.md", "docs/adr/.gitkeep", "docs/vision-history/.gitkeep", "docs/lessons/", ".devcontainer/",
+  ".github/dependabot.yml", "docs/README.md", "docs/architecture.md", "docs/adr/.gitkeep", "docs/vision-history/.gitkeep", "docs/lessons/", ".devcontainer/",
 ];
 
 if (!["init", "update"].includes(cmd)) fail("usage : npx github:clemuscle/lucid init | update [--dry-run]");
@@ -67,14 +69,20 @@ function anchor(rel, test, insert) {
   if (!DRY) fs.writeFileSync(to, insert(cur));
 }
 
-// Branches : dev (env de dev) puis une branche de travail, pour relire avant merge.
+// Trunk-based : une branche de travail depuis la branche courante, PR vers main, pour relire avant merge.
 const branch = cmd === "init" ? "chore/integrate-lucid" : `chore/update-lucid-${VERSION}`;
 const start = DRY ? "" : git("branch", "--show-current");
 const has = (b) => { try { git("rev-parse", "--verify", "--quiet", b); return true; } catch { return false; } };
 if (!DRY) {
-  if (has(branch)) fail(`la branche ${branch} existe déjà : merge-la vers dev ou supprime-la (git branch -D ${branch})`);
-  if (!has("dev")) git("branch", "dev", has("main") ? "main" : "HEAD");
-  git("switch", "-q", "-c", branch, "dev");
+  if (has(branch)) fail(`la branche ${branch} existe déjà : merge-la vers main ou supprime-la (git branch -D ${branch})`);
+  git("switch", "-q", "-c", branch);
+}
+
+for (const rel of REMOVED) {
+  const to = path.join(DEST, rel);
+  if (!fs.existsSync(to)) continue;
+  done.remplacés.push(`${rel} (supprimé)`);
+  if (!DRY) fs.rmSync(to, { recursive: true });
 }
 
 for (const rel of OWNED.flatMap(files)) copy(rel, { overwrite: true });
@@ -122,5 +130,5 @@ console.log(`  ${done.créés.length} créés · ${done.remplacés.length} rempl
 console.log(`  ${hooks}`);
 for (const w of warn) console.log(`  ⚠ ${w}`);
 console.log(cmd === "init"
-  ? "→ ensuite : configure fmt/lint/typecheck/test dans justfile, lance ton agent puis /grill, et merge la branche vers dev."
-  : "→ ensuite : relis le diff (git show), puis merge la branche vers dev.");
+  ? "→ ensuite : configure fmt/lint/typecheck/test dans justfile, lance ton agent puis /grill, et ouvre une PR de la branche vers main."
+  : "→ ensuite : relis le diff (git show), puis ouvre une PR de la branche vers main.");

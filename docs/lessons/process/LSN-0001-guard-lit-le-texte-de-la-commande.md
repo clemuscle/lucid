@@ -20,3 +20,4 @@ Un nouveau motif de guard doit être étroit (ex. `git push … main`, pas `push
 
 ## Occurrences
 - 2026-10-24 refonte socle v2 (×4)
+- 2026-12-05 refonte trunk-based (×1) : heredoc Python citant le motif de merge PR, bloqué avant écriture
