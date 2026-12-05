@@ -27,7 +27,9 @@ case "$CMD" in *"board/backlog.json"*|*"board/board.json"*)
   [[ "$CMD" == *"scripts/board.mjs"* ]] || deny "écris le board via scripts/board.mjs";; esac
 if [ "$MERGE" != 1 ] && has "(gh[[:space:]]+pr|glab[[:space:]]+mr)[[:space:]]+merge"; then
   deny "merge réservé à l'humain (autonomy.merge: false)"; fi
-if [ "$RELEASE" != 1 ] && { has "git tag${S}[[:space:]]v[0-9]" || has "git push${S}([[:space:]]v[0-9]|--tags|refs/tags/)" \
-  || has "(gh|glab)[[:space:]]+release[[:space:]]+create"; }; then
+# Tag nommé avec ou sans guillemets, --tags/--follow-tags, refs/tags/, release ou création de tag par l'API de la forge.
+Q="[[:space:]][\"']?v[0-9]"
+if [ "$RELEASE" != 1 ] && { has "git tag${S}${Q}" || has "git push${S}(${Q}|--tags|--follow-tags|refs/tags/)" \
+  || has "(gh|glab)[[:space:]]+release[[:space:]]+create" || has "(gh|glab)[[:space:]]+api${S}(ref=refs/tags/|tag_name=)"; }; then
   deny "tag de release (= déploiement prod) réservé à l'humain (autonomy.release: false)"; fi
 exit 0
