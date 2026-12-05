@@ -6,7 +6,7 @@ Format : une section par version taguée `vX.Y.Z` (SemVer). Installer une versio
 
 ### Corrections
 - `guard.sh` : bloque aussi `git push --follow-tags`, un tag entre guillemets, et la création de tag par l'API
-  (`gh api … ref=refs/tags/…`, `glab api … tag_name=…`). Remontés de boutique.
+  (`gh api … ref=refs/tags/…`, `glab api … tag_name=…`). Remontés d'un projet installé.
 - `just wt` : part de `origin/main` à jour (après un fetch), plus d'un `main` local en retard.
 
 ## v2.1.0 — 2026-12-05
