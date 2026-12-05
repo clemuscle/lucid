@@ -11,12 +11,27 @@ sur Claude Code ou OpenCode et des garde-fous qu'aucun agent ne peut contourner.
 
 ## Installer dans un projet (neuf ou existant)
 ```bash
-cd mon-projet                              # un dépôt git, arbre propre (projet neuf : git init + 1 commit)
-npx github:clemuscle/lucid init         # --dry-run pour voir sans écrire
-npx github:clemuscle/lucid update       # plus tard : nouvelle version de lucid
+cd mon-projet                    # dossier vide, nouveau dépôt ou projet existant (arbre git propre)
+npx github:clemuscle/lucid init  # --dry-run pour voir sans écrire
+npx github:clemuscle/lucid update  # plus tard : nouvelle version de lucid
 ```
-L'installeur travaille sur une branche `chore/integrate-lucid` (commit fait, PR vers `main`)
-et **n'écrase aucun fichier du projet** :
+Prérequis : Node ≥ 20 et git. L'installeur liste ce qui manque, avec le lien d'installation, sans rien installer à ta place :
+
+| Outil | Pourquoi | Où |
+|---|---|---|
+| `just` | commandes du socle | poste |
+| `lefthook` + `gitleaks` | hooks locaux : fmt, lint, secrets, format des commits | poste |
+| `gh` (GitHub) ou `glab` (GitLab), authentifié | les agents ouvrent les PR et suivent la CI | poste |
+| trivy, build, tests | DoD (`just check`) | CI uniquement |
+
+Ce que l'installeur fait seul :
+- dossier sans git → `git init -b main` ; dépôt sans commit → lucid devient le commit initial ;
+- sinon : branche `chore/integrate-lucid`, commit fait, à passer en PR vers `main` ;
+- stack détectée (`package.json` + npm/pnpm/yarn/bun, `go.mod`, `Cargo.toml`) → recettes `ci-setup`, `fmt`, `lint`,
+  `typecheck`, `test` remplies ; sinon elles restent « non configuré » (fail-closed : la CI reste rouge) ;
+- remote GitLab ou `.gitlab-ci.yml` présent → `include` de `.gitlab/lucid.gitlab-ci.yml` ajouté.
+
+Il **n'écrase aucun fichier du projet** :
 
 | Si ton projet a déjà… | lucid |
 |---|---|
@@ -25,10 +40,12 @@ et **n'écrase aucun fichier du projet** :
 | `AGENTS.md`, `.gitignore` | ajoute un bloc balisé `lucid:start/end` en tête, ton contenu reste |
 | `CLAUDE.md` | ajoute `@AGENTS.md` en tête |
 | `.claude/settings.json`, `opencode.json` | fusionne ses garde-fous (permissions, hooks), tes réglages restent |
-| CI, `docs/`, `scripts/` | ne touche à rien : CI dans `lucid.yml` (GitHub) ou `.gitlab/lucid.gitlab-ci.yml` (à inclure), docs créées seulement si absentes |
+| `.gitlab-ci.yml` | ajoute l'`include` de lucid |
+| CI, `docs/`, `scripts/` | ne touche à rien : CI dans `lucid.yml` / `.gitlab/lucid.gitlab-ci.yml`, docs créées seulement si absentes |
 
 `update` remplace uniquement les fichiers de lucid (`scripts/` de lucid, `.ai/agents|commands|skills|templates|harness`,
-`board/schema/`, templates de docs) et le contenu des blocs balisés. Pour adapter un skill de lucid, copie-le sous un autre nom.
+`board/schema/`, CI de lucid, templates de docs) et le contenu des blocs balisés. Setup CI propre au projet : recette
+`ci-setup` du `justfile`, jamais dans les fichiers de lucid. Pour adapter un skill de lucid, copie-le sous un autre nom.
 
 Ensuite :
 ```bash
@@ -40,8 +57,8 @@ claude                      # ou : opencode
    une hypothèse à tester ou une question non bloquante avec échéance. Le résultat : `docs/vision.md`.
 2. **`just vision-approve`** dans ton terminal. Toi seul peux le faire : un agent est bloqué par le hook,
    et le script exige un terminal interactif. Si la vision change ensuite, elle doit être réapprouvée.
-3. Configure `fmt / lint / typecheck / test` dans le `justfile` (fail-closed tant que ce n'est pas fait : la CI reste rouge d'ici là).
-   Authentifie `gh` ou `glab` : les agents suivent et relancent la CI eux-mêmes.
+3. Vérifie les recettes du `justfile` (détectées ou à compléter) et authentifie `gh` / `glab` :
+   les agents suivent et relancent la CI eux-mêmes.
 4. **`/spec`** : po et architect transforment le périmètre MVP en specs et US, sans redemander ce que la vision tranche déjà.
 
 ## Ensuite, au quotidien

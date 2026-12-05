@@ -1,4 +1,5 @@
-# CI de lucid pour GitLab. Dans .gitlab-ci.yml du projet : include: [{ local: .gitlab/lucid.gitlab-ci.yml }]
+# CI de lucid pour GitLab, incluse par .gitlab-ci.yml (ancré par l'installeur). Remplacé à chaque update :
+# setup du projet → recette `ci-setup` du justfile ; autre image → redéfinis `image:` de lucid:check dans .gitlab-ci.yml.
 # Definition of Done (just check) sur chaque MR et sur main ; scan CVE sur pipeline planifiée (CI/CD → Schedules).
 # Déploiements (merge → non-prod, tag → prod avec when: manual + environnement protégé) : skill `delivery`.
 workflow:
@@ -20,6 +21,7 @@ workflow:
     - curl -sSf https://just.systems/install.sh | bash -s -- --to /usr/local/bin
     - curl -sSfL https://raw.githubusercontent.com/aquasecurity/trivy/main/contrib/install.sh | sh -s -- -b /usr/local/bin
     - curl -sSfL https://github.com/gitleaks/gitleaks/releases/download/v8.21.2/gitleaks_8.21.2_linux_x64.tar.gz | tar xz -C /usr/local/bin gitleaks
+    - if just --summary | tr ' ' '\n' | grep -qx ci-setup; then just ci-setup; fi
 
 lucid:check:
   extends: .lucid
