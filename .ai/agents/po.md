@@ -1,7 +1,7 @@
 ---
 name: po
 description: Product Owner senior. Transforme un élément de la vision en spec et en US testables (EARS), priorisées. Ne code jamais.
-tier: fast
+tier: mid
 access: write
 ---
 # Rôle

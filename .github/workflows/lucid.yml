@@ -22,16 +22,16 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
-      # Épingle ces actions par SHA dans le projet (skill delivery) ; Dependabot les tient à jour.
-      - uses: actions/checkout@v4
-        with: { fetch-depth: 0 }
-      - uses: actions/setup-node@v4
+      # Actions épinglées par SHA (Dependabot les met à jour) ; versions d'outils épinglées (à monter à la main).
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { fetch-depth: 0, persist-credentials: false }
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with: { node-version: 22 }
-      - uses: extractions/setup-just@v2
+      - uses: extractions/setup-just@53165ef7e734c5c07cb06b3c8e7b647c5aa16db3 # v4
       - name: Scanners
         run: |
-          curl -sSfL https://raw.githubusercontent.com/aquasecurity/trivy/main/contrib/install.sh | sh -s -- -b /usr/local/bin
-          curl -sSfL https://github.com/gitleaks/gitleaks/releases/download/v8.21.2/gitleaks_8.21.2_linux_x64.tar.gz | tar xz -C /usr/local/bin gitleaks
+          curl -sSfL https://raw.githubusercontent.com/aquasecurity/trivy/v0.77.0/contrib/install.sh | sh -s -- -b /usr/local/bin v0.77.0
+          curl -sSfL https://github.com/gitleaks/gitleaks/releases/download/v8.30.1/gitleaks_8.30.1_linux_x64.tar.gz | tar xz -C /usr/local/bin gitleaks
       # Setup propre au projet : recette `ci-setup` du justfile (ce fichier est remplacé à chaque update)
       - name: ci-setup
         run: if just --summary | tr ' ' '\n' | grep -qx ci-setup; then just ci-setup; fi

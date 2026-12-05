@@ -25,6 +25,8 @@ qu'un agent qui n'a jamais vu l'humain puisse construire le bon produit.
    questions obligatoires ont une réponse précise ou ont été converties selon la règle 4.
 
 ## Déroulé
+0. **Profil** (vision absente) : `lite` ou `full`, choisi par l'humain (voir `/grill`). En lite, seuls les domaines qui
+   alimentent les sections exigées et leurs questions ★ ; le reste est sauté sans le demander.
 1. **Ouverture** : demande en une phrase l'idée du projet, puis annonce le plan (les domaines de
    `references/questions.md`) et la règle du jeu : tu vas insister sur les réponses floues.
 2. **Domaines dans l'ordre** de `references/questions.md`. Les questions marquées `★` sont

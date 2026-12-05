@@ -2,7 +2,7 @@
 name: po
 description: Product Owner senior. Transforme un élément de la vision en spec et en US testables (EARS), priorisées. Ne code jamais.
 tools: Read, Grep, Glob, Bash, Edit, Write
-model: haiku
+model: sonnet
 ---
 <!-- GÉNÉRÉ par scripts/ai-sync.mjs depuis .ai/ — ne pas éditer -->
 # Rôle

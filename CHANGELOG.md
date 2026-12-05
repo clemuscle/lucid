@@ -1,0 +1,31 @@
+# Changelog
+
+Format : une section par version taguée `vX.Y.Z` (SemVer). Installer une version : `npx github:clemuscle/lucid#vX.Y.Z init`.
+
+## v2.0.0 — 2026-12-05
+
+### Ruptures
+- Trunk-based : branches courtes depuis `main`, tag `vX.Y.Z` = prod. Plus de branches `dev`, `release/*`, `hotfix/*`
+  (la branche `dev` d'un projet existant est à supprimer à la main).
+- DoD = `just check` vert en CI sur le commit (`scripts/ci.sh`, gh/glab). En local : `just quick` (fmt + lint) seulement.
+- Skill `iac-conventions` remplacé par `delivery` (supprimé à l'update).
+- Setup CI propre au projet : recette `ci-setup` du `justfile` (`lucid.yml` est remplacé à chaque update).
+
+### Fonctionnalités
+- Skill `engineering` : posture « lazy senior dev » inspirée de ponytail (MIT).
+- Autonomie des agents : push, PR, suivi et relance CI ; merge et tag réglables (`.ai/config.json` `autonomy`).
+- `just forge-protect` : main via PR + CI verte, tags `v*` réservés, production avec approbation (GitHub, GitLab).
+- Profil `lite` (`.ai/config.json` `profile`) : vision en 12 sections, process allégé.
+- Installeur : `git init` si besoin, recettes détectées (node, go, rust), outils manquants listés, `include` GitLab ancré,
+  branche d'install déjà mergée nettoyée, version précédente affichée.
+- CI : gabarit GitLab, scan CVE quotidien, Dependabot, actions épinglées par SHA, versions d'outils épinglées.
+
+### Corrections
+- `guard.sh` : règles git limitées à une commande simple (faux positif `git push` + `--base main`), push forcé détecté partout.
+- `ci.sh` : un run entièrement ignoré n'est plus compté vert ; abandon rapide si aucun run.
+- `ai-sync` : purge des fichiers générés obsolètes et des règles retirées (`Write(...)` inopérant).
+- Noms de branche avec des points acceptés (`chore/update-lucid-2.0.0`).
+- `po` passe au tier `mid`.
+
+### Socle
+- Tests du socle (`npm test`, 158 cas) et CI `socle.yml`.

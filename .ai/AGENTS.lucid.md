@@ -59,6 +59,16 @@ Anti-doublon : `node scripts/board.mjs search --q "…"`. Contrats IA ↔ IA : `
 8. Prouver, ne pas affirmer : coller la sortie de la commande ou le lien du run CI qui valide.
 9. Avant une tâche, lis les leçons de sa catégorie. Erreur d'agent constatée → leçon écrite + humain notifié.
 
+## Profil (`.ai/config.json` → `profile`)
+`full` par défaut. `lite` (petit outil, projet perso) allège, sans toucher aux garde-fous (vision approuvée, CI, review, sécurité) :
+| Étape | lite |
+|---|---|
+| Vision | 12 sections, ★ seulement au `/grill` |
+| Spec | facultative : critères EARS directement dans l'US |
+| Plan | seulement si > 3 fichiers |
+| Review | `qa` seul ; `security-reviewer` si le diff touche auth, secrets, dépendances, CI, IaC ou parsing d'entrées |
+| Doc | une DEX unique ; ADR seulement pour une dépendance ou un changement de vision |
+
 ## Écart avec la vision
 Une demande contredit la vision → tu ne choisis pas. Tu cites la section et demandes :
 « erreur de ta part, ou changement de vision ? ». Changement → `/grill` + ADR + réapprobation.

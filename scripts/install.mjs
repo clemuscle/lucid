@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Installe ou met à jour lucid dans le projet courant. Zéro dépendance.
-//   npx github:clemuscle/lucid init       (projet neuf ou existant)
-//   npx github:clemuscle/lucid update     (nouvelle version de lucid)
+//   npx github:clemuscle/lucid#vX.Y.Z init     (projet neuf ou existant ; épingle une version taguée)
+//   npx github:clemuscle/lucid#vX.Y.Z update   (passer à une autre version de lucid)
 //   ... --dry-run                            (affiche sans rien écrire)
 // N'écrase jamais un fichier du projet : les fichiers de lucid sont à côté, ancrés par une ligne
 // (justfile → lucid.just, lefthook.yml → lefthook-lucid.yml, AGENTS.md/.gitignore → bloc balisé).
@@ -20,7 +20,7 @@ const git = (...a) => execFileSync("git", a, { cwd: DEST, stdio: ["ignore", "pip
 
 // Fichiers de lucid : remplacés à chaque init/update.
 const OWNED = [
-  "scripts/ai-sync.mjs", "scripts/board.mjs", "scripts/loop.mjs", "scripts/vision.mjs", "scripts/release.mjs", "scripts/ci.sh",
+  "scripts/ai-sync.mjs", "scripts/board.mjs", "scripts/loop.mjs", "scripts/vision.mjs", "scripts/release.mjs", "scripts/ci.sh", "scripts/forge-protect.sh",
   "scripts/hooks/", "board/schema/", ".ai/agents/", ".ai/commands/", ".ai/skills/", ".ai/templates/", ".ai/harness/",
   ".ai/AGENTS.lucid.md", ".ai/gitignore.lucid", ".ai/NOTICE", "lucid.just", "lefthook-lucid.yml", ".github/workflows/lucid.yml", ".gitlab/lucid.gitlab-ci.yml",
   "docs/components/_template/", "docs/vision.template.md", "specs/_template/",
@@ -44,6 +44,7 @@ if (!DRY && git("status", "--porcelain"))
 const has = (b) => { try { git("rev-parse", "--verify", "--quiet", b); return true; } catch { return false; } };
 const unborn = !has("HEAD"); // dépôt sans commit : lucid devient le commit initial, pas de branche de travail
 const installed = fs.existsSync(path.join(DEST, ".lucid-version"));
+const previous = installed ? fs.readFileSync(path.join(DEST, ".lucid-version"), "utf8").trim() : "";
 if (cmd === "init" && installed) fail("lucid déjà installé : utilise `update`");
 if (cmd === "update" && !installed) fail("lucid absent : utilise `init`");
 
@@ -79,7 +80,10 @@ function anchor(rel, test, insert) {
 const branch = cmd === "init" ? "chore/integrate-lucid" : `chore/update-lucid-${VERSION}`;
 const start = DRY ? "" : git("branch", "--show-current");
 if (!DRY && !unborn) {
-  if (has(branch)) fail(`la branche ${branch} existe déjà : merge-la vers main ou supprime-la (git branch -D ${branch})`);
+  // Branche d'une install précédente déjà mergée : supprimée (git branch -d refuse si elle ne l'est pas).
+  if (has(branch)) try { git("branch", "-d", branch); } catch {
+    fail(`la branche ${branch} existe et n'est pas mergée : merge-la vers main ou supprime-la (git branch -D ${branch})`);
+  }
   git("switch", "-q", "-c", branch);
 }
 
@@ -183,11 +187,13 @@ let hooks = "";
 try { execFileSync("lefthook", ["install"], { cwd: DEST, stdio: "ignore" }); hooks = "hooks git installés"; } catch {}
 
 const where = unborn ? `en commit initial sur ${start || "la branche courante"}` : `sur la branche ${branch} (commit fait)`;
-console.log(`✓ lucid v${VERSION} ${cmd === "init" ? "installé" : "mis à jour"} ${where}`);
+console.log(`✓ lucid ${previous && previous !== VERSION ? `v${previous} → ` : ""}v${VERSION} ${cmd === "init" ? "installé" : "mis à jour"} ${where}`);
+if (cmd === "update") console.log("  changements : https://github.com/clemuscle/lucid/blob/main/CHANGELOG.md");
 console.log(`  ${done.créés.length} créés · ${done.remplacés.length} remplacés · ${done.ancrés.length} ancrés (${done.ancrés.join(", ") || "—"}) · ${done.conservés.length} fichiers du projet conservés`);
 if (hooks) console.log(`  ${hooks}`);
 report();
 for (const w of warn) console.log(`  ⚠ ${w}`);
+if (forge) console.log("  → protège la forge (main, tags v*, production) : just forge-protect --dry-run, puis sans --dry-run");
 const pr = unborn ? "pousse la branche" : "ouvre une PR de la branche vers main";
 const todo = /non configuré/.test(fs.readFileSync(path.join(DEST, "justfile"), "utf8")) ? "complète les recettes « non configuré » du justfile, " : "";
 console.log(cmd === "init"

@@ -16,6 +16,9 @@ ci:
     bash scripts/ci.sh
 ci-wait:
     bash scripts/ci.sh wait
+# Protège la forge : main via PR + CI verte, tags v* réservés, production avec approbation. Voir : just forge-protect --dry-run
+forge-protect *args:
+    bash scripts/forge-protect.sh {{args}}
 
 # --- Vision (porte d'entrée du projet) ---
 # Vérifie la vision (structure, marqueurs, tableaux, questions bloquantes)

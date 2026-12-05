@@ -18,9 +18,9 @@ workflow:
   variables:
     GIT_DEPTH: 0
   before_script:
-    - curl -sSf https://just.systems/install.sh | bash -s -- --to /usr/local/bin
-    - curl -sSfL https://raw.githubusercontent.com/aquasecurity/trivy/main/contrib/install.sh | sh -s -- -b /usr/local/bin
-    - curl -sSfL https://github.com/gitleaks/gitleaks/releases/download/v8.21.2/gitleaks_8.21.2_linux_x64.tar.gz | tar xz -C /usr/local/bin gitleaks
+    - curl -sSf https://just.systems/install.sh | bash -s -- --tag 1.59.0 --to /usr/local/bin
+    - curl -sSfL https://raw.githubusercontent.com/aquasecurity/trivy/v0.77.0/contrib/install.sh | sh -s -- -b /usr/local/bin v0.77.0
+    - curl -sSfL https://github.com/gitleaks/gitleaks/releases/download/v8.30.1/gitleaks_8.30.1_linux_x64.tar.gz | tar xz -C /usr/local/bin gitleaks
     - if just --summary | tr ' ' '\n' | grep -qx ci-setup; then just ci-setup; fi
 
 lucid:check:

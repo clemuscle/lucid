@@ -1,7 +1,7 @@
 ---
 description: Product Owner senior. Transforme un élément de la vision en spec et en US testables (EARS), priorisées. Ne code jamais.
 mode: subagent
-model: anthropic/claude-haiku-5-5
+model: anthropic/claude-sonnet-5-5
 tools:
   write: true
   edit: true

@@ -1,5 +1,7 @@
 {
   "$comment": "Tiers → modèles par harness. Modifie ici puis `just ai-sync`. strong=planif/review, mid=code, fast=exploration/PO. Vérifie les noms de modèles disponibles avec ton abonnement.",
+  "profile": "full",
+  "$profile": "full : produit, plusieurs utilisateurs, prod critique. lite : petit outil ou projet perso (vision courte, process allégé). Choisi au /grill.",
   "harnesses": ["claude", "opencode"],
   "forges": ["github", "gitlab"],
   "models": {

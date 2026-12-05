@@ -23,6 +23,8 @@ description: Environnements, pipelines CI/CD, images, IaC, Kubernetes, CVE et co
 - Build, tests, scans, déploiement : dans la CI de la forge (GitHub Actions ou GitLab CI) ou ce que l'humain impose.
 - L'agent pilote la CI : `just ci-wait`, puis en cas d'échec lit les logs, corrige, pousse, relance.
   GitHub : `gh run view <id> --log-failed`, `gh run rerun <id> --failed`. GitLab : `glab ci view`, `glab ci retry <job>`.
+- Protection de la forge (le vrai garde-fou) : `just forge-protect` pose main via PR + CI verte, tags `v*` réservés,
+  production avec approbation. Agents : idéalement un jeton dédié sans rôle admin, pour que la forge les distingue de l'humain.
 - Bonnes pratiques : actions épinglées par SHA, `permissions:` minimales, OIDC plutôt que secrets longue durée,
   `timeout`, `concurrency` avec annulation sur PR (GitLab : `interruptible`), cache des dépendances, jobs parallèles,
   secrets dans le coffre de la forge, jamais dans les logs.

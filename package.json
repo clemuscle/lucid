@@ -1,9 +1,16 @@
 {
   "name": "lucid",
-  "version": "1.0.0",
-  "description": "lucid — socle de projet piloté par agents IA : npx github:clemuscle/lucid init | update",
+  "version": "2.0.0",
+  "description": "lucid — socle de projet piloté par agents IA : npx github:clemuscle/lucid#vX.Y.Z init | update",
   "private": true,
   "type": "module",
-  "bin": { "lucid": "scripts/install.mjs" },
-  "engines": { "node": ">=20" }
+  "bin": {
+    "lucid": "scripts/install.mjs"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "test": "bash tests/run.sh"
+  }
 }

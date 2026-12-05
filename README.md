@@ -12,9 +12,10 @@ sur Claude Code ou OpenCode et des garde-fous qu'aucun agent ne peut contourner.
 ## Installer dans un projet (neuf ou existant)
 ```bash
 cd mon-projet                    # dossier vide, nouveau dépôt ou projet existant (arbre git propre)
-npx github:clemuscle/lucid init  # --dry-run pour voir sans écrire
-npx github:clemuscle/lucid update  # plus tard : nouvelle version de lucid
+npx github:clemuscle/lucid#v2.0.0 init     # --dry-run pour voir sans écrire
+npx github:clemuscle/lucid#v2.1.0 update   # plus tard : passer à une autre version (CHANGELOG.md)
 ```
+Épingle toujours une version taguée (`#vX.Y.Z`) : sans elle, `npx` prend l'état courant de `main`.
 Prérequis : Node ≥ 20 et git. L'installeur liste ce qui manque, avec le lien d'installation, sans rien installer à ta place :
 
 | Outil | Pourquoi | Où |
@@ -29,7 +30,14 @@ Ce que l'installeur fait seul :
 - sinon : branche `chore/integrate-lucid`, commit fait, à passer en PR vers `main` ;
 - stack détectée (`package.json` + npm/pnpm/yarn/bun, `go.mod`, `Cargo.toml`) → recettes `ci-setup`, `fmt`, `lint`,
   `typecheck`, `test` remplies ; sinon elles restent « non configuré » (fail-closed : la CI reste rouge) ;
-- remote GitLab ou `.gitlab-ci.yml` présent → `include` de `.gitlab/lucid.gitlab-ci.yml` ajouté.
+- remote GitLab ou `.gitlab-ci.yml` présent → `include` de `.gitlab/lucid.gitlab-ci.yml` ajouté ;
+- branche d'une install précédente déjà mergée → supprimée.
+
+Puis protège la forge (le vrai garde-fou, `guard.sh` n'est qu'un filet côté agent) :
+```bash
+just forge-protect --dry-run   # voir les appels
+just forge-protect             # main via PR + CI verte, tags v* réservés, production avec approbation
+```
 
 Il **n'écrase aucun fichier du projet** :
 
@@ -75,6 +83,7 @@ claude                      # ou : opencode
 | `just loop` | boucle autonome (devcontainer) : un agent neuf par itération |
 | `just loop-dry` / `just loop-stop` | prévisualiser / arrêter proprement la boucle |
 | `just quick` / `just ci` / `just ci-wait` | fmt + lint local / statut CI du commit / attente de la CI |
+| `just forge-protect` | protections de la forge (GitHub rulesets / GitLab protected branches, tags, environnement) |
 | `just board` | board HTML |
 
 ## Les 4 mécanismes
@@ -102,10 +111,23 @@ claude                      # ou : opencode
   La vision est archivée à chaque approbation (`docs/vision-history/`) ; la changer exige un ADR.
 - **Leçons** : chaque erreur d'agent → `docs/lessons/<catégorie>/`, lue avant les tâches suivantes.
 
+## Profils
+`.ai/config.json` → `profile`, choisi au `/grill` :
+| Profil | Pour | Vision | Process |
+|---|---|---|---|
+| `full` (défaut) | produit, plusieurs utilisateurs, prod critique | 23 sections, 88 questions | complet |
+| `lite` | petit outil, projet perso | 12 sections, questions ★ | spec facultative, plan si > 3 fichiers, review qa seule hors zones sensibles |
+
+Les garde-fous (vision approuvée, CI, review, sécurité) sont les mêmes dans les deux profils.
+
 ## Personnaliser
 Dans un projet : `AGENTS.md` (sous le bloc de lucid), `justfile`, `.ai/config.json`, `.ai/graph.json`, et de NOUVEAUX
 agents/commandes/skills dans `.ai/` (un nom différent de ceux de lucid, sinon `update` les remplace), puis `just ai-sync`.
 `.claude/`, `.opencode/`, `opencode.json`, `docs/graph.md` et les templates de PR/MR (`.github/`, `.gitlab/`) sont générés.
+
+## Développer lucid
+`npm test` lance les tests du socle (`tests/*.test.sh` : garde-fou, conventions, `ci.sh`, `forge-protect`, installeur, vision),
+aussi exécutés par la CI `socle.yml`. Le gabarit `lucid.yml` ne tourne pas sur ce dépôt. Release : `CHANGELOG.md`, puis tag `vX.Y.Z`.
 
 ## Crédits
 Board agile, contrats JSON entre agents, rôles et portes humaines inspirés de
